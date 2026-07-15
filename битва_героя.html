@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хроніка Героя — текстова битва</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14110d;
+    --bg-vignette: radial-gradient(ellipse at 50% 0%, #221c14 0%, #14110d 55%, #0b0906 100%);
+    --panel:#1f1a14;
+    --panel-light:#2a2117;
+    --ink:#e9dcc0;
+    --ink-dim:#a8987a;
+    --border:#4a3d2a;
+    --blood:#8f3535;
+    --blood-bright:#c94f4f;
+    --gold:#c9a227;
+    --gold-bright:#e8c561;
+    --mana:#3f7d76;
+    --mana-bright:#5aada3;
+    --arrow:#a8703a;
+    --arrow-bright:#cf9250;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg-vignette);
+    color:var(--ink);
+    font-family:'EB Garamond', serif;
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:32px 16px 60px;
+  }
+  .stage{
+    width:100%;
+    max-width:760px;
+  }
+  h1,h2,h3,.disp{
+    font-family:'Cinzel', serif;
+    letter-spacing:0.04em;
+  }
+  .eyebrow{
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    text-align:center;
+    margin:0 0 6px;
+  }
+  .title{
+    text-align:center;
+    font-size:34px;
+    font-weight:900;
+    color:var(--gold-bright);
+    margin:0 0 4px;
+    text-shadow:0 2px 12px rgba(0,0,0,0.6);
+  }
+  .subtitle{
+    text-align:center;
+    color:var(--ink-dim);
+    font-style:italic;
+    font-size:16px;
+    margin:0 0 28px;
+  }
+  .divider{
+    height:1px;
+    background:linear-gradient(90deg, transparent, var(--border) 20%, var(--border) 80%, transparent);
+    margin:24px 0;
+    position:relative;
+  }
+  .divider::after{
+    content:'✦';
+    position:absolute; left:50%; top:50%;
+    transform:translate(-50%,-50%);
+    background:var(--bg);
+    color:var(--gold);
+    padding:0 10px;
+    font-size:12px;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:2px;
+    padding:22px;
+    position:relative;
+  }
+  .card::before{
+    content:'';
+    position:absolute; inset:6px;
+    border:1px solid rgba(201,162,39,0.15);
+    pointer-events:none;
+  }
+  label{
+    display:block;
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    margin-bottom:8px;
+  }
+  input[type=text]{
+    width:100%;
+    background:#0f0d09;
+    border:1px solid var(--border);
+    color:var(--ink);
+    font-family:'EB Garamond', serif;
+    font-size:18px;
+    padding:12px 14px;
+    border-radius:2px;
+    outline:none;
+  }
+  input[type=text]:focus{ border-color:var(--gold); }
+  .class-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:14px;
+    margin-top:20px;
+  }
+  @media (max-width:640px){ .class-grid{ grid-template-columns:1fr; } }
+  .class-card{
+    background:var(--panel-light);
+    border:1px solid var(--border);
+    padding:16px 14px;
+    cursor:pointer;
+    text-align:center;
+    transition:border-color .15s, transform .15s, background .15s;
+  }
+  .class-card:hover{ border-color:var(--gold); transform:translateY(-2px); }
+  .class-card.selected{ border-color:var(--gold-bright); background:#332816; box-shadow:0 0 0 1px var(--gold-bright) inset; }
+  .class-icon{ font-size:30px; margin-bottom:6px; }
+  .class-name{ font-family:'Cinzel', serif; font-size:15px; color:var(--gold-bright); margin-bottom:6px; }
+  .class-desc{ font-size:13.5px; color:var(--ink-dim); line-height:1.4; }
+  .btn{
+    font-family:'Cinzel', serif;
+    letter-spacing:0.05em;
+    font-size:14px;
+    padding:13px 20px;
+    background:linear-gradient(180deg, #3a2f1c, #241d10);
+    border:1px solid var(--gold);
+    color:var(--gold-bright);
+    cursor:pointer;
+    border-radius:2px;
+    transition:background .15s, color .15s, transform .1s;
+  }
+  .btn:hover:not(:disabled){ background:linear-gradient(180deg, #4a3c22, #2c2413); color:#fff2c8; }
+  .btn:active:not(:disabled){ transform:translateY(1px); }
+  .btn:disabled{ opacity:0.35; cursor:not-allowed; }
+  .btn.primary{ width:100%; margin-top:22px; padding:15px; font-size:15px; }
+  .btn.blood{ border-color:var(--blood-bright); color:#f0b8b8; }
+  .btn.blood:hover:not(:disabled){ background:linear-gradient(180deg, #4a2222, #2c1414); }
+  .btn.mana{ border-color:var(--mana-bright); color:#bfe7e0; }
+
+  /* ---------- Battle screen ---------- */
+  .wave-tag{
+    text-align:center;
+    font-family:'Courier Prime', monospace;
+    font-size:12px;
+    letter-spacing:0.2em;
+    color:var(--ink-dim);
+    text-transform:uppercase;
+    margin-bottom:18px;
+  }
+  .combatants{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    gap:14px;
+    align-items:center;
+    margin-bottom:8px;
+  }
+  .fighter{ text-align:left; }
+  .fighter.enemy{ text-align:right; }
+  .fighter-name{ font-family:'Cinzel', serif; font-size:16px; color:var(--ink); margin-bottom:8px; }
+  .fighter.enemy .fighter-name{ color:#e0b3b3; }
+  .vs{ font-family:'Cinzel', serif; color:var(--blood-bright); font-size:18px; padding-top:22px; }
+
+  .hpbar-shell{
+    height:20px;
+    background:#0f0d09;
+    border:1px solid var(--border);
+    clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+    overflow:hidden;
+    position:relative;
+  }
+  .hpbar-fill{
+    height:100%;
+    width:100%;
+    transform-origin:left center;
+    background:linear-gradient(180deg, var(--blood-bright), var(--blood));
+    transition:transform .4s ease;
+  }
+  .fighter.enemy .hpbar-fill{ transform-origin:right center; background:linear-gradient(180deg,#d97a3d,#8f4f22); }
+  .hp-text{
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    color:var(--ink-dim);
+    margin-top:5px;
+  }
+  .fighter.enemy .hp-text{ text-align:right; }
+
+  .stat-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    margin:18px 0;
+  }
+  .stat-pill{
+    font-family:'Courier Prime', monospace;
+    font-size:12px;
+    padding:6px 12px;
+    border:1px solid var(--border);
+    background:var(--panel-light);
+    color:var(--ink-dim);
+    border-radius:2px;
+  }
+  .stat-pill b{ color:var(--gold-bright); }
+
+  .action-row{
+    display:flex;
+    gap:12px;
+    margin:20px 0 6px;
+  }
+  .action-row .btn{ flex:1; }
+
+  .log{
+    background:#0e0c08;
+    border:1px solid var(--border);
+    height:220px;
+    overflow-y:auto;
+    padding:14px 16px;
+    font-family:'Courier Prime', monospace;
+    font-size:12.5px;
+    line-height:1.7;
+    color:var(--ink-dim);
+    margin-top:18px;
+  }
+  .log p{ margin:0 0 4px; }
+  .log .you{ color:#e8c8a0; }
+  .log .foe{ color:#d99a9a; }
+  .log .sys{ color:var(--gold); font-style:italic; }
+  .log .crit{ color:var(--blood-bright); font-weight:700; }
+  .log::-webkit-scrollbar{ width:8px; }
+  .log::-webkit-scrollbar-track{ background:#0e0c08; }
+  .log::-webkit-scrollbar-thumb{ background:var(--border); }
+
+  .result-screen{ text-align:center; padding:40px 20px; }
+  .result-title{ font-size:40px; font-weight:900; margin-bottom:10px; }
+  .result-title.win{ color:var(--gold-bright); }
+  .result-title.lose{ color:var(--blood-bright); }
+  .result-sub{ color:var(--ink-dim); font-style:italic; margin-bottom:26px; }
+
+  .hidden{ display:none !important; }
+  .fade-in{ animation:fadeIn .35s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+</style>
+</head>
+<body>
+<div class="stage">
+  <p class="eyebrow">Текстова рольова гра</p>
+  <h1 class="title">Хроніка Героя</h1>
+  <p class="subtitle">Кожен удар — новий рядок у літописі. Кожна хвиля — новий ворог.</p>
+
+  <!-- ===================== SCREEN 1: CHARACTER SELECT ===================== -->
+  <section id="screen-select" class="card fade-in">
+    <label for="hero-name">Ім'я героя</label>
+    <input type="text" id="hero-name" placeholder="Наприклад, Ярослав" maxlength="20">
+
+    <div class="divider"></div>
+
+    <label>Оберіть клас</label>
+    <div class="class-grid">
+      <div class="class-card" data-class="warrior">
+        <div class="class-icon">⚔️</div>
+        <div class="class-name">Воїн</div>
+        <div class="class-desc">Впадає в лють нижче 30% HP — подвійна шкода в останньому бою.</div>
+      </div>
+      <div class="class-card" data-class="mage">
+        <div class="class-icon">🔮</div>
+        <div class="class-name">Маг</div>
+        <div class="class-desc">Руйнівні закляття, поки вистачає мани. Без мани — б'є посохом.</div>
+      </div>
+      <div class="class-card" data-class="archer">
+        <div class="class-icon">🏹</div>
+        <div class="class-name">Лучник</div>
+        <div class="class-desc">Влучні постріли з випадковим бонусом, поки є стріли в сагайдаку.</div>
+      </div>
+    </div>
+
+    <button class="btn primary" id="start-btn" disabled>Розпочати похід</button>
+  </section>
+
+  <!-- ===================== SCREEN 2: BATTLE ===================== -->
+  <section id="screen-battle" class="card hidden">
+    <p class="wave-tag" id="wave-tag">Хвиля 1</p>
+
+    <div class="combatants">
+      <div class="fighter you">
+        <div class="fighter-name" id="hero-label">Герой</div>
+        <div class="hpbar-shell"><div class="hpbar-fill" id="hero-hp-fill"></div></div>
+        <div class="hp-text" id="hero-hp-text">0 / 0 HP</div>
+      </div>
+      <div class="vs">проти</div>
+      <div class="fighter enemy">
+        <div class="fighter-name" id="enemy-label">Ворог</div>
+        <div class="hpbar-shell"><div class="hpbar-fill" id="enemy-hp-fill"></div></div>
+        <div class="hp-text" id="enemy-hp-text">0 / 0 HP</div>
+      </div>
+    </div>
+
+    <div class="stat-row" id="stat-row"></div>
+
+    <div class="action-row">
+      <button class="btn blood" id="attack-btn">Удар мечем</button>
+      <button class="btn mana" id="potion-btn">Випити зілля</button>
+    </div>
+
+    <div class="log" id="log"></div>
+  </section>
+
+  <!-- ===================== SCREEN 3: WAVE CLEARED ===================== -->
+  <section id="screen-wave-clear" class="card result-screen hidden">
+    <div class="result-title win">Хвилю здолано!</div>
+    <p class="result-sub" id="wave-clear-sub">Ворог повержений. Попереду ще сильніші супротивники.</p>
+    <button class="btn primary" id="next-wave-btn">Наступна хвиля →</button>
+  </section>
+
+  <!-- ===================== SCREEN 4: GAME OVER ===================== -->
+  <section id="screen-gameover" class="card result-screen hidden">
+    <div class="result-title lose">Поразка</div>
+    <p class="result-sub" id="gameover-sub">Ваш шлях обірвався тут.</p>
+    <button class="btn primary" id="restart-btn">Почати нову подорож</button>
+  </section>
+</div>
+
+<script>
+/* ============================================================
+   Портовано з character.py: класи Character / Hero / Warrior /
+   Mage / Archer, метод attack(), генератор enemy_waves().
+   ============================================================ */
+
+class Character {
+  constructor(name, health, power){
+    this.name = name;
+    this.maxHealth = health;
+    this._health = health;
+    this.power = power;
+  }
+  get health(){ return this._health; }
+  set health(v){ this._health = Math.max(0, Math.min(this.maxHealth, v)); }
+  isAlive(){ return this._health > 0; }
+  baseDamage(){ return this.power; }
+  attack(target){
+    const damage = this.baseDamage();
+    target.health -= damage;
+    return damage;
+  }
+}
+
+class Hero extends Character {
+  constructor(name, health, power){
+    super(name, health, power);
+    this.weapon = { name: "Іржавий меч", damage: 3, price: 0 };
+    this.gold = 25;
+    this.potions = 1;
+  }
+  baseDamage(){ return this.power + this.weapon.damage; }
+  drinkPotion(){
+    if (this.potions <= 0) return { ok:false };
+    this.potions -= 1;
+    const before = this._health;
+    this._health = Math.min(this.maxHealth, this._health + 35);
+    return { ok:true, healed: this._health - before };
+  }
+}
+
+class Warrior extends Hero {
+  baseDamage(){
+    let damage = super.baseDamage();
+    let enraged = false;
+    if (this._health < this.maxHealth * 0.3){
+      enraged = true;
+      damage *= 2;
+    }
+    this._lastEnraged = enraged;
+    return damage;
+  }
+}
+
+class Mage extends Hero {
+  constructor(name, health, power){
+    super(name, health, power);
+    this.mana = 30;
+  }
+  baseDamage(){
+    if (this.mana >= 10){
+      this.mana -= 10;
+      this._lastSpell = true;
+      return this.power * 2 + this.weapon.damage;
+    }
+    this._lastSpell = false;
+    return Math.floor((this.power + this.weapon.damage) / 2);
+  }
+}
+
+class Archer extends Hero {
+  constructor(name, health, power){
+    super(name, health, power);
+    this.arrows = 12;
+  }
+  baseDamage(){
+    if (this.arrows > 0){
+      this.arrows -= 1;
+      this._lastShot = true;
+      return this.power + this.weapon.damage + Math.floor(Math.random() * 6);
+    }
+    this._lastShot = false;
+    return Math.floor((this.power + this.weapon.damage) / 2);
+  }
+}
+
+const ENEMY_NAMES = ["Гоблін-мародер", "Скелет-вартовий", "Вовкулака", "Болотний тролль", "Орк-розвідник", "Чорний ворон-перевертень"];
+
+function* enemyWaves(start = 1){
+  let wave = start;
+  while (true){
+    const name = ENEMY_NAMES[Math.floor(Math.random() * ENEMY_NAMES.length)];
+    yield new Character(name, 25 + wave * 10, wave * 2);
+    wave += 1;
+  }
+}
+
+/* ============================================================
+   Game state & UI wiring
+   ============================================================ */
+
+const CLASS_MAP = { warrior: Warrior, mage: Mage, archer: Archer };
+const CLASS_LABEL = { warrior: "Воїн", mage: "Маг", archer: "Лучник" };
+
+let selectedClass = null;
+let hero = null;
+let waveGen = null;
+let currentEnemy = null;
+let waveNumber = 0;
+let combatLocked = false;
+
+const $ = (id) => document.getElementById(id);
+
+// --- screen 1: class selection ---
+document.querySelectorAll(".class-card").forEach(card => {
+  card.addEventListener("click", () => {
+    document.querySelectorAll(".class-card").forEach(c => c.classList.remove("selected"));
+    card.classList.add("selected");
+    selectedClass = card.dataset.class;
+    validateStart();
+  });
+});
+$("hero-name").addEventListener("input", validateStart);
+
+function validateStart(){
+  const name = $("hero-name").value.trim();
+  $("start-btn").disabled = !(name.length > 0 && selectedClass);
+}
+
+$("start-btn").addEventListener("click", () => {
+  const name = $("hero-name").value.trim();
+  const HeroClass = CLASS_MAP[selectedClass];
+  hero = new HeroClass(name, 120, 20);
+  waveGen = enemyWaves();
+  waveNumber = 0;
+  showScreen("battle");
+  spawnNextWave();
+});
+
+// --- screen 2: battle ---
+$("attack-btn").addEventListener("click", () => playerAction("attack"));
+$("potion-btn").addEventListener("click", () => playerAction("potion"));
+
+function spawnNextWave(){
+  waveNumber += 1;
+  currentEnemy = waveGen.next().value;
+  $("wave-tag").textContent = `Хвиля ${waveNumber}`;
+  $("hero-label").textContent = `${hero.name} (${CLASS_LABEL[selectedClass]})`;
+  $("enemy-label").textContent = currentEnemy.name;
+  clearLog();
+  logSys(`На арену виходить ${currentEnemy.name}!`);
+  renderStats();
+  renderHP();
+  combatLocked = false;
+  setActionButtons();
+}
+
+function renderHP(){
+  const heroPct = Math.max(0, hero.health / hero.maxHealth) * 100;
+  const enemyPct = Math.max(0, currentEnemy.health / currentEnemy.maxHealth) * 100;
+  $("hero-hp-fill").style.transform = `scaleX(${heroPct/100})`;
+  $("enemy-hp-fill").style.transform = `scaleX(${enemyPct/100})`;
+  $("hero-hp-text").textContent = `${hero.health} / ${hero.maxHealth} HP`;
+  $("enemy-hp-text").textContent = `${currentEnemy.health} / ${currentEnemy.maxHealth} HP`;
+}
+
+function renderStats(){
+  const pills = [];
+  pills.push(`<span class="stat-pill">🗡️ <b>${hero.weapon.name}</b> +${hero.weapon.damage}</span>`);
+  pills.push(`<span class="stat-pill">🧪 Зілля: <b>${hero.potions}</b></span>`);
+  pills.push(`<span class="stat-pill">💰 Золото: <b>${hero.gold}</b></span>`);
+  if (selectedClass === "mage") pills.push(`<span class="stat-pill">✨ Мана: <b>${hero.mana}</b></span>`);
+  if (selectedClass === "archer") pills.push(`<span class="stat-pill">➶ Стріли: <b>${hero.arrows}</b></span>`);
+  $("stat-row").innerHTML = pills.join("");
+}
+
+function setActionButtons(){
+  $("attack-btn").disabled = combatLocked;
+  $("potion-btn").disabled = combatLocked || hero.potions <= 0;
+}
+
+function playerAction(kind){
+  if (combatLocked || !hero.isAlive() || !currentEnemy.isAlive()) return;
+  combatLocked = true;
+  setActionButtons();
+
+  if (kind === "attack"){
+    const dmg = hero.attack(currentEnemy);
+    let tag = "you";
+    let note = "";
+    if (selectedClass === "warrior" && hero._lastEnraged) note = ` <span class="crit">[ЛЮТЬ! подвійна сила]</span>`;
+    if (selectedClass === "mage") note = hero._lastSpell ? ` <span class="crit">[закляття]</span> (мана: ${hero.mana})` : ` [посох, мани немає]`;
+    if (selectedClass === "archer") note = hero._lastShot ? ` [постріл]` : ` [стріли скінчились, б'є луком]`;
+    logHit("you", `${hero.name} атакує ${currentEnemy.name} на ${dmg}.${note} У ${currentEnemy.name} лишилося ${currentEnemy.health} HP.`);
+  } else {
+    const res = hero.drinkPotion();
+    if (res.ok){
+      logSys(`Ви випили зілля та відновили ${res.healed} HP. (${hero.health}/${hero.maxHealth})`);
+    } else {
+      logSys(`Сумка порожня — зілля закінчилося!`);
+    }
+  }
+
+  renderStats();
+  renderHP();
+
+  setTimeout(() => {
+    if (!currentEnemy.isAlive()){
+      onWaveCleared();
+      return;
+    }
+    const edmg = currentEnemy.attack(hero);
+    logHit("foe", `${currentEnemy.name} атакує ${hero.name} на ${edmg}. У ${hero.name} лишилося ${hero.health} HP.`);
+    renderHP();
+
+    if (!hero.isAlive()){
+      onDefeat();
+      return;
+    }
+    combatLocked = false;
+    setActionButtons();
+  }, 550);
+}
+
+function onWaveCleared(){
+  hero.gold += waveNumber * 5;
+  logSys(`Перемога! ${currentEnemy.name} повержений. Отримано ${waveNumber * 5} золота.`);
+  setTimeout(() => {
+    $("wave-clear-sub").textContent = `${hero.name} готовий рухатись далі. Золота в скрині: ${hero.gold}. HP: ${hero.health}/${hero.maxHealth}.`;
+    showScreen("wave-clear");
+  }, 500);
+}
+
+function onDefeat(){
+  logSys(`Поразка... ${hero.name} падає під ударами ${currentEnemy.name}.`);
+  setTimeout(() => {
+    $("gameover-sub").textContent = `${hero.name} протримався ${waveNumber} ${waveWord(waveNumber)} та зібрав ${hero.gold} золота.`;
+    showScreen("gameover");
+  }, 500);
+}
+
+function waveWord(n){
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return "хвилю";
+  if ([2,3,4].includes(m10) && ![12,13,14].includes(m100)) return "хвилі";
+  return "хвиль";
+}
+
+$("next-wave-btn").addEventListener("click", () => {
+  showScreen("battle");
+  spawnNextWave();
+});
+
+$("restart-btn").addEventListener("click", () => {
+  hero = null; waveGen = null; currentEnemy = null; waveNumber = 0; selectedClass = null;
+  document.querySelectorAll(".class-card").forEach(c => c.classList.remove("selected"));
+  $("hero-name").value = "";
+  $("start-btn").disabled = true;
+  showScreen("select");
+});
+
+// --- log helpers ---
+function clearLog(){ $("log").innerHTML = ""; }
+function logSys(text){
+  const p = document.createElement("p");
+  p.className = "sys";
+  p.innerHTML = `» ${text}`;
+  $("log").appendChild(p);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+function logHit(who, text){
+  const p = document.createElement("p");
+  p.className = who;
+  p.innerHTML = `${who === "you" ? "▸" : "◂"} ${text}`;
+  $("log").appendChild(p);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+// --- screen switcher ---
+function showScreen(name){
+  ["select","battle","wave-clear","gameover"].forEach(s => {
+    $(`screen-${s}`).classList.toggle("hidden", s !== name);
+  });
+  const el = $(`screen-${name}`);
+  el.classList.remove("fade-in");
+  void el.offsetWidth;
+  el.classList.add("fade-in");
+}
+</script>
+</body>
+</html>
